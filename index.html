@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reporte Cargas SVA</title>
+<style>
+:root{--bg:#0f1424;--card:#171d33;--card2:#1c2340;--ink:#eaf0ff;--muted:#8ea0c8;--line:#273150;--gold:#ffcf4d;
+--purple:#6C5CE7;--green:#1d9e75;--greenbg:#d6f3e7;--redbg:#fcdede;--red:#c0392b;}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 500px at 15% -10%,#1b2440,transparent),var(--bg);background-color:var(--bg);
+color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45;padding:26px 16px 70px}
+.wrap{max-width:1000px;margin:0 auto}
+.kick{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:700}
+h1{font-size:26px;margin:8px 0 3px;letter-spacing:-.5px}.sub{color:var(--muted);font-size:14px;margin-bottom:18px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.bar label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+select{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:14px;outline:none;min-width:170px}
+.clearbtn{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:8px 12px;font-size:13px;cursor:pointer}
+.clearbtn:hover{border-color:var(--purple);color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.01));border:1px solid var(--line);border-radius:13px;padding:13px}
+.kpi .n{font-size:23px;font-weight:800}.kpi .l{font-size:11.5px;color:var(--muted);margin-top:2px}
+.kpi.g .n{color:#2bd196}.kpi.w .n{color:var(--gold)}
+.hint{font-size:13px;color:var(--muted);margin:2px 0 10px}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+@media(max-width:800px){.tiles{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:480px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px;cursor:pointer;transition:.15s;text-align:center;position:relative}
+.tile:hover{border-color:var(--purple)}.tile.active{border-color:var(--gold);background:var(--card2)}
+.tile.empty{opacity:.4}
+.tile .d{font-size:12px;color:var(--muted);letter-spacing:.5px}.tile .n{font-size:25px;font-weight:800}
+.tile .mini{font-size:10.5px;color:var(--muted);margin-top:3px}
+.detail{background:#fff;border-radius:14px;padding:4px;margin-top:16px;display:none;overflow:hidden}
+.detail.show{display:block}
+.dcap{color:#1c2538;font-weight:700;font-size:15px;padding:12px 12px 6px}
+.dcap span{color:#64708a;font-weight:500;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 9px;text-align:center;border-bottom:1px solid #eef1f6}
+th{background:var(--purple);color:#fff;font-size:12px;font-weight:700}
+th:first-child,td:first-child{text-align:left}
+td{color:#1c2538}
+td.hn{font-weight:600}
+.cg{background:var(--greenbg);color:#0d7a53;font-weight:700}
+.cr{background:var(--redbg);color:var(--red);font-weight:700}
+tr.tot td{background:#eef2fd;font-weight:800;color:#1e2761;border-top:2px solid #d9e2f5}
+.pct{font-weight:700}
+.foot{color:var(--muted);font-size:12px;margin-top:22px;text-align:center}
+</style></head><body><div class="wrap">
+<div class="kick">Central Comercial · SVA · Lead Central</div>
+<h1>Reporte de cargas por hunter</h1>
+<div class="sub">Leads importados del 30/11 al 07/12 · gestión por hunter, separada por fecha de carga</div>
+
+<div class="bar">
+ <label>Head:</label><select id="fhead"></select>
+ <label>Hunter:</label><select id="fhunter"></select>
+ <button class="clearbtn" id="clear" style="display:none">✕ Ver todos</button>
+</div>
+
+<div class="kpis">
+ <div class="kpi"><div class="n" id="k-tot">—</div><div class="l">Leads cargados</div></div>
+ <div class="kpi g"><div class="n" id="k-trab">—</div><div class="l">Trabajados</div></div>
+ <div class="kpi w"><div class="n" id="k-av">—</div><div class="l">% Avance</div></div>
+ <div class="kpi"><div class="n" id="k-com">—</div><div class="l">Con comentario</div></div>
+</div>
+
+<p class="hint">👆 Haz clic en una fecha para ver la tabla por hunter de esa carga.</p>
+<div class="tiles" id="tiles"></div>
+<div class="detail" id="detail"></div>
+
+<div class="foot">Fuente: CRM · SVA fuente LEAD CENTRAL · estado al 07/12/2026 · A = Carlos · B = Ana · C = Rosa</div>
+</div>
+<script>
+const DATA=[{"fecha": "2026-11-30", "hunters": [{"h": "Andre Acuña", "eq": "A", "leads": 4, "trab": 4, "sin": 0, "com": 3}, {"h": "Andrea Soto", "eq": "A", "leads": 4, "trab": 4, "sin": 0, "com": 0}, {"h": "Antonio Choy", "eq": "A", "leads": 4, "trab": 1, "sin": 3, "com": 4}, {"h": "Evelyn Celis", "eq": "A", "leads": 4, "trab": 0, "sin": 4, "com": 4}, {"h": "Ingrid Zapata", "eq": "A", "leads": 4, "trab": 4, "sin": 0, "com": 1}, {"h": "Leonardo Torres", "eq": "A", "leads": 8, "trab": 8, "sin": 0, "com": 8}, {"h": "Melissa Llacchuas", "eq": "A", "leads": 4, "trab": 4, "sin": 0, "com": 1}, {"h": "Melissa Vasquez", "eq": "A", "leads": 4, "trab": 4, "sin": 0, "com": 4}, {"h": "Ursula Campos", "eq": "A", "leads": 4, "trab": 0, "sin": 4, "com": 0}, {"h": "Yasmin Checa", "eq": "A", "leads": 4, "trab": 4, "sin": 0, "com": 4}, {"h": "Alicia Quinones", "eq": "B", "leads": 4, "trab": 0, "sin": 4, "com": 0}, {"h": "Christian Huaman", "eq": "B", "leads": 4, "trab": 0, "sin": 4, "com": 0}, {"h": "Franco Rouillon", "eq": "B", "leads": 8, "trab": 0, "sin": 8, "com": 0}, {"h": "Josefina Currarino", "eq": "B", "leads": 4, "trab": 0, "sin": 4, "com": 0}, {"h": "Maria Eugenia Vargas", "eq": "B", "leads": 4, "trab": 0, "sin": 4, "com": 0}, {"h": "Miluska Barrantes", "eq": "B", "leads": 4, "trab": 0, "sin": 4, "com": 0}, {"h": "Orlando Palomino", "eq": "B", "leads": 4, "trab": 4, "sin": 0, "com": 0}, {"h": "Patricia Astorga", "eq": "B", "leads": 4, "trab": 4, "sin": 0, "com": 0}, {"h": "Renato Marsano", "eq": "B", "leads": 4, "trab": 4, "sin": 0, "com": 4}, {"h": "Fabio Valentin", "eq": "C", "leads": 4, "trab": 4, "sin": 0, "com": 4}, {"h": "Giuliana Hereña", "eq": "C", "leads": 8, "trab": 8, "sin": 0, "com": 8}, {"h": "Maria Flores", "eq": "C", "leads": 8, "trab": 8, "sin": 0, "com": 8}, {"h": "Mirella Mendoza", "eq": "C", "leads": 7, "trab": 7, "sin": 0, "com": 6}, {"h": "Oliver Lopez", "eq": "C", "leads": 8, "trab": 8, "sin": 0, "com": 8}], "leads": 119, "trab": 80, "sin": 39, "com": 67}, {"fecha": "2026-12-01", "hunters": [{"h": "Andre Acuña", "eq": "A", "leads": 1, "trab": 1, "sin": 0, "com": 1}, {"h": "Andrea Soto", "eq": "A", "leads": 1, "trab": 1, "sin": 0, "com": 0}, {"h": "Antonio Choy", "eq": "A", "leads": 1, "trab": 0, "sin": 1, "com": 1}, {"h": "Evelyn Celis", "eq": "A", "leads": 1, "trab": 0, "sin": 1, "com": 1}, {"h": "Ingrid Zapata", "eq": "A", "leads": 1, "trab": 1, "sin": 0, "com": 1}, {"h": "Leonardo Torres", "eq": "A", "leads": 2, "trab": 2, "sin": 0, "com": 2}, {"h": "Melissa Llacchuas", "eq": "A", "leads": 2, "trab": 2, "sin": 0, "com": 1}, {"h": "Melissa Vasquez", "eq": "A", "leads": 2, "trab": 2, "sin": 0, "com": 2}, {"h": "Ursula Campos", "eq": "A", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Yasmin Checa", "eq": "A", "leads": 1, "trab": 1, "sin": 0, "com": 1}, {"h": "Alicia Quinones", "eq": "B", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Christian Huaman", "eq": "B", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Franco Rouillon", "eq": "B", "leads": 3, "trab": 0, "sin": 3, "com": 0}, {"h": "Josefina Currarino", "eq": "B", "leads": 2, "trab": 0, "sin": 2, "com": 0}, {"h": "Maria Eugenia Vargas", "eq": "B", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Miluska Barrantes", "eq": "B", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Orlando Palomino", "eq": "B", "leads": 1, "trab": 1, "sin": 0, "com": 0}, {"h": "Patricia Astorga", "eq": "B", "leads": 1, "trab": 1, "sin": 0, "com": 0}, {"h": "Renato Marsano", "eq": "B", "leads": 1, "trab": 1, "sin": 0, "com": 1}, {"h": "Fabio Valentin", "eq": "C", "leads": 1, "trab": 1, "sin": 0, "com": 1}, {"h": "Giuliana Hereña", "eq": "C", "leads": 3, "trab": 3, "sin": 0, "com": 3}, {"h": "Maria Flores", "eq": "C", "leads": 3, "trab": 3, "sin": 0, "com": 3}, {"h": "Mirella Mendoza", "eq": "C", "leads": 2, "trab": 2, "sin": 0, "com": 2}, {"h": "Oliver Lopez", "eq": "C", "leads": 2, "trab": 2, "sin": 0, "com": 2}], "leads": 36, "trab": 24, "sin": 12, "com": 22}, {"fecha": "2026-12-02", "hunters": [{"h": "Andre Acuña", "eq": "A", "leads": 1, "trab": 1, "sin": 0, "com": 0}, {"h": "Andrea Soto", "eq": "A", "leads": 1, "trab": 1, "sin": 0, "com": 0}, {"h": "Antonio Choy", "eq": "A", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Evelyn Celis", "eq": "A", "leads": 1, "trab": 0, "sin": 1, "com": 1}, {"h": "Ingrid Zapata", "eq": "A", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Leonardo Torres", "eq": "A", "leads": 2, "trab": 2, "sin": 0, "com": 2}, {"h": "Melissa Llacchuas", "eq": "A", "leads": 3, "trab": 3, "sin": 0, "com": 2}, {"h": "Melissa Vasquez", "eq": "A", "leads": 3, "trab": 3, "sin": 0, "com": 3}, {"h": "Alicia Quinones", "eq": "B", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Franco Rouillon", "eq": "B", "leads": 4, "trab": 0, "sin": 4, "com": 0}, {"h": "Maria Eugenia Vargas", "eq": "B", "leads": 2, "trab": 0, "sin": 2, "com": 0}, {"h": "Orlando Palomino", "eq": "B", "leads": 1, "trab": 1, "sin": 0, "com": 0}, {"h": "Patricia Astorga", "eq": "B", "leads": 2, "trab": 2, "sin": 0, "com": 0}, {"h": "Renato Marsano", "eq": "B", "leads": 1, "trab": 1, "sin": 0, "com": 1}, {"h": "Fabio Valentin", "eq": "C", "leads": 1, "trab": 1, "sin": 0, "com": 1}, {"h": "Giuliana Hereña", "eq": "C", "leads": 3, "trab": 3, "sin": 0, "com": 3}, {"h": "Maria Flores", "eq": "C", "leads": 3, "trab": 3, "sin": 0, "com": 3}, {"h": "Mirella Mendoza", "eq": "C", "leads": 3, "trab": 3, "sin": 0, "com": 3}, {"h": "Oliver Lopez", "eq": "C", "leads": 2, "trab": 2, "sin": 0, "com": 2}], "leads": 36, "trab": 26, "sin": 10, "com": 21}, {"fecha": "2026-12-03", "hunters": [{"h": "Andrea Soto", "eq": "A", "leads": 1, "trab": 1, "sin": 0, "com": 0}, {"h": "Evelyn Celis", "eq": "A", "leads": 1, "trab": 0, "sin": 1, "com": 1}, {"h": "Ingrid Zapata", "eq": "A", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Leonardo Torres", "eq": "A", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Melissa Llacchuas", "eq": "A", "leads": 1, "trab": 1, "sin": 0, "com": 0}, {"h": "Melissa Vasquez", "eq": "A", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Yasmin Checa", "eq": "A", "leads": 1, "trab": 1, "sin": 0, "com": 1}, {"h": "Alicia Quinones", "eq": "B", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Franco Rouillon", "eq": "B", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Maria Eugenia Vargas", "eq": "B", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Orlando Palomino", "eq": "B", "leads": 1, "trab": 1, "sin": 0, "com": 0}, {"h": "Patricia Astorga", "eq": "B", "leads": 1, "trab": 1, "sin": 0, "com": 0}, {"h": "Renato Marsano", "eq": "B", "leads": 1, "trab": 1, "sin": 0, "com": 1}, {"h": "Fabio Valentin", "eq": "C", "leads": 1, "trab": 1, "sin": 0, "com": 1}, {"h": "Giuliana Hereña", "eq": "C", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Maria Flores", "eq": "C", "leads": 1, "trab": 1, "sin": 0, "com": 1}, {"h": "Mirella Mendoza", "eq": "C", "leads": 2, "trab": 2, "sin": 0, "com": 1}, {"h": "Oliver Lopez", "eq": "C", "leads": 1, "trab": 1, "sin": 0, "com": 1}], "leads": 19, "trab": 11, "sin": 8, "com": 7}, {"fecha": "2026-12-04", "hunters": [{"h": "Andrea Soto", "eq": "A", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Evelyn Celis", "eq": "A", "leads": 1, "trab": 0, "sin": 1, "com": 1}, {"h": "Ingrid Zapata", "eq": "A", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Leonardo Torres", "eq": "A", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Melissa Llacchuas", "eq": "A", "leads": 2, "trab": 2, "sin": 0, "com": 0}, {"h": "Melissa Vasquez", "eq": "A", "leads": 2, "trab": 0, "sin": 2, "com": 0}, {"h": "Yasmin Checa", "eq": "A", "leads": 1, "trab": 1, "sin": 0, "com": 1}, {"h": "Alicia Quinones", "eq": "B", "leads": 2, "trab": 0, "sin": 2, "com": 0}, {"h": "Franco Rouillon", "eq": "B", "leads": 2, "trab": 0, "sin": 2, "com": 0}, {"h": "Maria Eugenia Vargas", "eq": "B", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Orlando Palomino", "eq": "B", "leads": 1, "trab": 1, "sin": 0, "com": 0}, {"h": "Patricia Astorga", "eq": "B", "leads": 2, "trab": 0, "sin": 2, "com": 0}, {"h": "Renato Marsano", "eq": "B", "leads": 1, "trab": 1, "sin": 0, "com": 1}, {"h": "Fabio Valentin", "eq": "C", "leads": 2, "trab": 2, "sin": 0, "com": 2}, {"h": "Giuliana Hereña", "eq": "C", "leads": 2, "trab": 0, "sin": 2, "com": 0}, {"h": "Maria Flores", "eq": "C", "leads": 2, "trab": 2, "sin": 0, "com": 2}, {"h": "Mirella Mendoza", "eq": "C", "leads": 2, "trab": 2, "sin": 0, "com": 2}, {"h": "Oliver Lopez", "eq": "C", "leads": 1, "trab": 1, "sin": 0, "com": 1}], "leads": 27, "trab": 12, "sin": 15, "com": 10}, {"fecha": "2026-12-07", "hunters": [{"h": "Andre Acuña", "eq": "A", "leads": 2, "trab": 2, "sin": 0, "com": 0}, {"h": "Evelyn Celis", "eq": "A", "leads": 1, "trab": 0, "sin": 1, "com": 1}, {"h": "Ingrid Zapata", "eq": "A", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Leonardo Torres", "eq": "A", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Melissa Llacchuas", "eq": "A", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Melissa Vasquez", "eq": "A", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Yasmin Checa", "eq": "A", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Alicia Quinones", "eq": "B", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Franco Rouillon", "eq": "B", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Maria Eugenia Vargas", "eq": "B", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Orlando Palomino", "eq": "B", "leads": 1, "trab": 1, "sin": 0, "com": 0}, {"h": "Patricia Astorga", "eq": "B", "leads": 2, "trab": 0, "sin": 2, "com": 0}, {"h": "Renato Marsano", "eq": "B", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Fabio Valentin", "eq": "C", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Giuliana Hereña", "eq": "C", "leads": 1, "trab": 0, "sin": 1, "com": 0}, {"h": "Maria Flores", "eq": "C", "leads": 1, "trab": 1, "sin": 0, "com": 1}, {"h": "Mirella Mendoza", "eq": "C", "leads": 3, "trab": 0, "sin": 3, "com": 0}, {"h": "Oliver Lopez", "eq": "C", "leads": 1, "trab": 0, "sin": 1, "com": 0}], "leads": 22, "trab": 4, "sin": 18, "com": 2}];
+const HEADNAME={A:'Carlos',B:'Ana',C:'Rosa'};
+const fmtF=f=>{const p=f.split('-');return p[2]+'/'+p[1];};
+function view(head,hunter){
+  return DATA.map(d=>{
+    let hs=d.hunters.filter(x=>(!head||x.eq===head)&&(!hunter||x.h===hunter));
+    const t={leads:0,trab:0,sin:0,com:0};
+    hs.forEach(x=>{t.leads+=x.leads;t.trab+=x.trab;t.sin+=x.sin;t.com+=x.com;});
+    return {fecha:d.fecha,hunters:hs,...t};
+  });
+}
+let curHead='',curHunter='',curDate=0,V=view('','');
+const allH=[...new Set(DATA.flatMap(d=>d.hunters.map(x=>JSON.stringify({h:x.h,eq:x.eq}))))].map(s=>JSON.parse(s));
+const fhead=document.getElementById('fhead'),fhunter=document.getElementById('fhunter');
+fhead.innerHTML='<option value="">Todos los Heads</option>'+['A','B','C'].map(e=>`<option value="${e}">Equipo ${HEADNAME[e]} (${e})</option>`).join('');
+function fillHunters(){
+  const list=[...new Set(allH.filter(x=>!curHead||x.eq===curHead).map(x=>x.h))].sort();
+  fhunter.innerHTML='<option value="">Todos los hunters</option>'+list.map(h=>`<option value="${h}">${h}</option>`).join('');
+}
+fillHunters();
+function renderTop(){
+  const T=V.reduce((a,d)=>a+d.leads,0),tr=V.reduce((a,d)=>a+d.trab,0),cm=V.reduce((a,d)=>a+d.com,0);
+  document.getElementById('k-tot').textContent=T;
+  document.getElementById('k-trab').textContent=tr;
+  document.getElementById('k-av').textContent=(T?Math.round(tr/T*100):0)+'%';
+  document.getElementById('k-com').textContent=cm;
+  document.getElementById('tiles').innerHTML=V.map((d,i)=>`
+   <div class="tile ${d.leads===0?'empty':''}" data-i="${i}">
+     <div class="d">${fmtF(d.fecha)}</div><div class="n">${d.leads}</div>
+     <div class="mini">${d.leads?Math.round(d.trab/d.leads*100):0}% avance</div>
+   </div>`).join('');
+  document.querySelectorAll('.tile').forEach(t=>t.addEventListener('click',()=>renderDetail(+t.dataset.i)));
+}
+function renderDetail(i){
+  curDate=i;const d=V[i];
+  const rows=d.hunters.map(x=>{
+    const pct=x.leads?Math.round(x.trab/x.leads*100):0;
+    return `<tr>
+      <td class="hn">${x.h}</td><td>${x.eq}</td><td>${x.leads}</td>
+      <td class="${x.trab>0?'cg':''}">${x.trab}</td>
+      <td class="${x.sin>0?'cr':''}">${x.sin}</td>
+      <td>${x.com}</td><td class="pct">${pct}%</td></tr>`;}).join('');
+  const pctT=d.leads?Math.round(d.trab/d.leads*100):0;
+  const body = d.leads===0 ? `<div style="padding:16px;color:#64708a">Sin leads para este filtro en esta fecha.</div>`
+    : `<table><thead><tr><th>Hunter</th><th>Equipo</th><th>Leads</th><th>Trabajados</th><th>Sin trabajar</th><th>Con comentario</th><th>% Avance</th></tr></thead>
+       <tbody>${rows}<tr class="tot"><td>TOTAL</td><td></td><td>${d.leads}</td><td>${d.trab}</td><td>${d.sin}</td><td>${d.com}</td><td>${pctT}%</td></tr></tbody></table>`;
+  document.getElementById('detail').innerHTML=
+    `<div class="dcap">Carga del ${fmtF(d.fecha)} <span>· ${d.leads} leads · ${pctT}% avance · ${d.com} con comentario</span></div>${body}`;
+  document.getElementById('detail').classList.add('show');
+  document.querySelectorAll('.tile').forEach(t=>t.classList.toggle('active',+t.dataset.i===i));
+}
+function apply(){V=view(curHead,curHunter);renderTop();renderDetail(Math.min(curDate,V.length-1));
+  document.getElementById('clear').style.display=(curHead||curHunter)?'inline-block':'none';}
+fhead.addEventListener('change',()=>{curHead=fhead.value;curHunter='';fillHunters();apply();});
+fhunter.addEventListener('change',()=>{curHunter=fhunter.value;apply();});
+document.getElementById('clear').addEventListener('click',()=>{curHead='';curHunter='';fhead.value='';fillHunters();apply();});
+renderTop();renderDetail(0);
+</script></body></html>
